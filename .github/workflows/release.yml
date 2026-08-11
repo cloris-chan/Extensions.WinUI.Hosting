@@ -1,0 +1,77 @@
+name: release
+
+run-name: release ${{ inputs.version || github.ref_name }}
+
+on:
+  push:
+    tags:
+      - v*
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version for a manual release. Tag pushes use the v* tag.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  DOTNET_VERSION: 10.0.x
+  NUGET_SOURCE: https://api.nuget.org/v3/index.json
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.3
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.3.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ./build/Get-PackageVersion.ps1 -Version '${{ inputs.version }}' -RefName '${{ github.ref_name }}'
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore Extensions.WinUI.Hosting.slnx -p:Platform=x64
+
+      - name: Build
+        run: dotnet build Extensions.WinUI.Hosting.slnx --configuration Release --no-restore -p:Platform=x64 -p:Version=${{ steps.version.outputs.value }} -p:PackageVersion=${{ steps.version.outputs.value }}
+
+      - name: NativeAOT publish
+        run: dotnet publish samples/HostingSample/HostingSample.csproj --configuration Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishAot=true -p:WindowsAppSDKSelfContained=true
+
+      - name: Pack
+        shell: pwsh
+        run: ./build/Pack.ps1 -Version '${{ steps.version.outputs.value }}'
+
+      - name: Login to NuGet.org
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: clorischan
+
+      - name: Publish NuGet package
+        shell: pwsh
+        env:
+          NUGET_TRUSTED_PUBLISHING_TOKEN: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        run: |
+          $packages = @(Get-ChildItem -LiteralPath artifacts/packages -Filter '*.nupkg' -File)
+          if ($packages.Count -ne 1) {
+            throw "Expected exactly one NuGet package, but found $($packages.Count)."
+          }
+
+          $packagePath = $packages[0].FullName
+          & dotnet nuget push $packagePath --api-key "$env:NUGET_TRUSTED_PUBLISHING_TOKEN" --source "$env:NUGET_SOURCE" --skip-duplicate
+
+      - name: Wait for NuGet package
+        shell: pwsh
+        run: ./build/Wait-Package.ps1 -Version '${{ steps.version.outputs.value }}'

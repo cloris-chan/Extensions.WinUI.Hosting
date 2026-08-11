@@ -1,0 +1,64 @@
+<Page
+    x:Class="Cloris.Extensions.WinUI.Hosting.Sample.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Cloris.Extensions.WinUI.Hosting.Sample">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="760"
+            Padding="32"
+            HorizontalAlignment="Center"
+            Spacing="18">
+            <FontIcon
+                HorizontalAlignment="Left"
+                FontSize="36"
+                Foreground="{StaticResource SampleSuccessBrush}"
+                Glyph="&#xE73E;" />
+            <TextBlock
+                FontSize="32"
+                FontWeight="SemiBold"
+                Text="DI page activation works"
+                TextWrapping="Wrap" />
+            <TextBlock
+                FontSize="15"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="This page was opened by the standard WinUI Frame navigation API and constructed by Microsoft dependency injection."
+                TextWrapping="Wrap" />
+            <InfoBar
+                IsClosable="False"
+                IsOpen="True"
+                Message="{x:Bind ViewModel.ActivationMessage, Mode=OneTime}"
+                Severity="Success"
+                Title="Constructor-injected Page" />
+            <local:SessionStatusView />
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource SamplePanelStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock FontWeight="SemiBold" Text="Singleton session" />
+                        <TextBlock
+                            FontFamily="Consolas"
+                            Text="{x:Bind ViewModel.SessionId, Mode=OneTime}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource SamplePanelStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock FontWeight="SemiBold" Text="Application started" />
+                        <TextBlock Text="{x:Bind ViewModel.StartedAt, Mode=OneTime}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Button Click="OnOpenDetails">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="Open another injected page" />
+                    <SymbolIcon Symbol="Forward" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

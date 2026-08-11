@@ -1,0 +1,56 @@
+name: verify
+
+run-name: verify ${{ github.ref_name }}
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: 10.0.x
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.3
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.3.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ./build/Get-PackageVersion.ps1 -Version "0.0.0-ci.${{ github.run_number }}"
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore Extensions.WinUI.Hosting.slnx -p:Platform=x64
+
+      - name: Build
+        run: dotnet build Extensions.WinUI.Hosting.slnx --configuration Release --no-restore -p:Platform=x64
+
+      - name: NativeAOT publish
+        run: dotnet publish samples/HostingSample/HostingSample.csproj --configuration Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishAot=true -p:WindowsAppSDKSelfContained=true
+
+      - name: Pack
+        shell: pwsh
+        run: ./build/Pack.ps1 -Version '${{ steps.version.outputs.value }}'
+
+      - name: Package smoke
+        shell: pwsh
+        run: ./build/Test-Package.ps1 -Version '${{ steps.version.outputs.value }}'

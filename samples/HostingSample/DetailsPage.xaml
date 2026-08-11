@@ -1,0 +1,47 @@
+<Page
+    x:Class="Cloris.Extensions.WinUI.Hosting.Sample.DetailsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="760"
+            Padding="32"
+            HorizontalAlignment="Center"
+            Spacing="18">
+            <TextBlock
+                FontSize="28"
+                FontWeight="SemiBold"
+                Text="Activation details"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind ViewModel.ActivationMessage, Mode=OneTime}"
+                TextWrapping="Wrap" />
+            <Border Style="{StaticResource SamplePanelStyle}">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock FontWeight="SemiBold" Text="Shared session ID" />
+                        <TextBlock
+                            FontFamily="Consolas"
+                            Text="{x:Bind ViewModel.SessionId, Mode=OneTime}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock FontWeight="SemiBold" Text="Transient page model ID" />
+                        <TextBlock
+                            FontFamily="Consolas"
+                            Text="{x:Bind ViewModel.PageInstanceId, Mode=OneTime}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <InfoBar
+                IsClosable="False"
+                IsOpen="True"
+                Message="Both pages have constructor dependencies and no parameterless constructor. Reaching this screen verifies the generated XAML metadata bridge and DI activation path."
+                Severity="Informational"
+                Title="End-to-end verification" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

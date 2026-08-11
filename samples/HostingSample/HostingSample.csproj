@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <OutputType>WinExe</OutputType>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Cloris.Extensions.WinUI.Hosting.Sample</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ExtensionsWinUIHostingPackageVersion)' == ''">
+    <ProjectReference Include="..\..\src\Extensions.WinUI.Hosting\Extensions.WinUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\src\Extensions.WinUI.Hosting.Generator\Extensions.WinUI.Hosting.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ExtensionsWinUIHostingPackageVersion)' != ''">
+    <PackageReference Include="Cloris.Extensions.WinUI.Hosting" />
+  </ItemGroup>
+</Project>

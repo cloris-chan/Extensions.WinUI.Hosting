@@ -1,0 +1,26 @@
+<Window
+    x:Class="Cloris.Extensions.WinUI.Hosting.Sample.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt"/>
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TitleBar x:Name="TitleBar" Grid.Row="0" Title="{x:Bind ApplicationTitle, Mode=OneTime}" IsBackButtonVisible="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}" BackRequested="OnTitleBarBackRequested" />
+
+        <NavigationView x:Name="Navigation" Grid.Row="1" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" PaneDisplayMode="LeftCompact" SelectionChanged="OnNavigationSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="HomeNavigationItem" Content="Activation" Icon="Home" />
+                <NavigationViewItem x:Name="DetailsNavigationItem" Content="Details" Icon="Document" />
+            </NavigationView.MenuItems>
+            <Frame x:Name="ContentFrame" />
+        </NavigationView>
+    </Grid>
+</Window>
