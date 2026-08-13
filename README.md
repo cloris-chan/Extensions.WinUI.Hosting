@@ -2,6 +2,11 @@
 
 `Cloris.Extensions.WinUI.Hosting` provides a dependency-injection-based startup pipeline for WinUI 3 applications.
 
+Its primary capabilities are:
+
+- Constructor injection for pages opened through the standard `Frame.Navigate(typeof(Page))` API.
+- NativeAOT-compatible application hosting and generated XAML metadata registration.
+
 The package includes a source generator that registers the `XamlMetaDataProvider` produced by the WinUI XAML compiler. `XamlMetadataApplication` and a manually implemented `IXamlMetadataProvider` can bridge that metadata provider to the application service provider so registered framework elements can be activated through dependency injection.
 
 ## Install
@@ -79,7 +84,19 @@ The generator only registers the XAML compiler's metadata provider. It does not 
 
 ## View activation
 
-Call `AddView<TView>()` for each `FrameworkElement` that XAML must create through dependency injection, including pages passed to `Frame.Navigate(Type)` and custom controls declared in compiled XAML. It adds a transient DI registration and records the exact XAML type for metadata interception. Register view models and other dependencies on `builder.Services` with the lifetime that fits the application. Unregistered XAML types keep the normal WinUI activation path.
+Register the page, then use the standard WinUI navigation API. No custom `Frame` or navigation abstraction is required:
+
+```csharp
+builder.AddView<SettingsPage>();
+
+frame.Navigate(typeof(SettingsPage));
+```
+
+`SettingsPage` is resolved from the application service provider, so its public constructor can receive view models and other registered services without requiring a parameterless constructor.
+
+Call `AddView<TView>()` for each `FrameworkElement` that XAML must create through dependency injection, including pages passed to `Frame.Navigate(Type)` and custom controls placed in a content host. It adds a transient DI registration and records the exact XAML type for metadata interception.
+
+Register view models and other dependencies on `builder.Services` with the lifetime that fits the application. Unregistered XAML types keep the normal WinUI activation path.
 
 Root windows are owned by the concrete application lifecycle rather than XAML type activation. Register them normally and resolve them from `OnLaunched` as shown above.
 
