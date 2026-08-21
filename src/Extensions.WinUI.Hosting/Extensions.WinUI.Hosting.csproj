@@ -18,7 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Extensions.WinUI.Hosting.Generator\Extensions.WinUI.Hosting.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
   </ItemGroup>
 
   <ItemGroup>
